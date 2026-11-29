@@ -101,3 +101,20 @@ Innovation/Idea
 How creative and novel is the concept, and does the project differ from existing concepts? Are any unusual technologies or public resources (like datasets) leveraged or combined in a unique way?
 Presentation
 Does the video clearly demonstrate the project working end-to-end? Does the pitch communicate what problem is solved, who it’s for, and why it matters? Is the overall presentation easy to follow? Is the presentation creative and memorable?
+
+-------------------------
+
+Virtual Advisors
+
+when I move into the asset, Liability, Goals or Budget Tabs, Each should have a Advisor showing up. 
+For the Asset and Liability section, Their sentiment should be reflected based on the Networth
+For the Budget and Goals section, their sentiment should reflect based on the progress levels of the goals/budget
+For Goal, being near the Goal is good
+For Budget having excess is good but with entries...If no entires then that is bad anyways...
+
+Asset Advisor should be should be represented by a 96x96 pixelated GIFs animated Griphook (Gringotts Goblins) in different moods like angry, curious, happy and bored
+Liability Advisor should be should be represented by a 96x96 pixelated GIFs animated Bob Cratchit (A Christmas Carol) in different moods like angry, curious, happy and bored
+Budget Advisor should be should be represented by a 96x96 pixelated GIFs animated Jiminy Cricket (Pinocchio) in different moods like angry, curious, happy and bored
+Goals Advisor should be should be represented by a 96x96 pixelated GIFs animated Samwise Gamgee (The Lord of the Rings) in different moods like angry, curious, happy and bored
+Keep the animations as embedded assets  in HTML
+
