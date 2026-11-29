@@ -176,3 +176,32 @@ describe('renaming an account', () => {
     expect(r.ok).toBe(true);
   });
 });
+
+describe('loan given returned by borrower', () => {
+  it('detects missing Loan given - Ramesh, creates it as income, receives Cash, and increases net worth', async () => {
+    const w = await world();
+    const before = w.data.ledger.netWorth();
+    const host = scripted({ intent: 'income', amount: '10L', date: '', fromAccount: 'Ramesh', toAccount: 'Cash' });
+    const out = await proposeEntry(host, {
+      tab: 'daily',
+      message: 'Ramesh returned his Loan Amount of 10L in Cash',
+      today: TODAY,
+      accounts: w.data.accounts,
+      balanceOf: (k) => w.data.ledger.balance(k),
+    });
+    expect(out.type).toBe('confirm');
+    if (out.type !== 'confirm' || out.resolved.kind !== 'entry') return;
+    expect(out.resolved.newAccounts.map((a) => [a.name, a.kind])).toEqual([
+      ['Cash', 'asset'],
+      ['Loan given - Ramesh', 'income'],
+    ]);
+    expect(out.resolved.lines.map((l) => [l.side, l.accountName, l.amount])).toEqual([
+      ['Debit', 'Cash', 1_000_000],
+      ['Credit', 'Loan given - Ramesh', 1_000_000],
+    ]);
+    await commitEntry(w.vault, w.data, out.resolved.newAccounts, out.resolved.entry);
+    expect(w.find('Loan given - Ramesh').kind).toBe('income');
+    expect(w.data.ledger.balance(w.find('Cash').key)).toBe(1_000_000);
+    expect(w.data.ledger.netWorth()).toBe(before + 1_000_000);
+  });
+});

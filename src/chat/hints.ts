@@ -65,6 +65,26 @@ export function newLenderFromMessage(message: string, accounts: ReadonlyMap<stri
 }
 
 /**
+ * Detect when someone returns a loan the user gave them (e.g. "Ramesh returned his Loan Amount of 10L in Cash").
+ * Returns the asset account name for the loan given (existing or "Loan given - <Name>") and the receiving asset account.
+ */
+export function loanReturnFromMessage(
+  message: string,
+  accounts: ReadonlyMap<string, Account>,
+): { intent: 'transfer' | 'income'; fromName: string; toName: string | null } | null {
+  const m = /\b([A-Z][A-Za-z]+(?:\s+[A-Z][A-Za-z]+)?)\s+(?:returned|repaid|paid\s+back)\b.*\bloan\b/i.exec(message);
+  if (!m) return null;
+  const person = m[1].trim();
+  const personNorm = norm(person);
+  const existing = [...accounts.values()].find(
+    (a) => a.kind === 'asset' && !a.system && /\bloan\b/i.test(a.name) && norm(a.name).includes(personNorm),
+  );
+  const fromName = existing ? existing.name : `Loan given - ${person}`;
+  const toName = accountInMessage(message, 'asset', accounts, fromName);
+  return { intent: existing ? 'transfer' : 'income', fromName, toName };
+}
+
+/**
  * Repair the model's account names using the user's message. Changes only empty names, a name the books
  * do not have that a known category explains, and the catch-all "Other Expense" when the message clearly
  * names a category.

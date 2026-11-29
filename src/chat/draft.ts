@@ -69,11 +69,12 @@ const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 type Side = { account: Account; isNew: boolean } | { problem: Problem };
 
 const LOAN_WORDS = /\b(loan|mortgage|emi|overdraft|credit\s*card)\b/i;
+const LOAN_GIVEN_WORDS = /\bloan\s+(?:given|to)\b/i;
 
 
 /** An existing asset, income or expense account that is named like a loan was created by mistake. */
 function looksLikeLoan(a: Account): boolean {
-  return a.kind !== 'liability' && !a.system && LOAN_WORDS.test(a.name);
+  return a.kind !== 'liability' && !a.system && LOAN_WORDS.test(a.name) && !LOAN_GIVEN_WORDS.test(a.name);
 }
 
 function loanLikeAccountProblem(a: Account): Problem {
@@ -82,9 +83,11 @@ function loanLikeAccountProblem(a: Account): Problem {
     message: `"${a.name}" is ${KIND_LABEL[a.kind]} but its name sounds like a loan. If it was created by mistake, reverse its entries in Daily Updates and rename it in the Assets tab. Record loans with "Loan taken" and "Loan repaid".`,
   };
 }
-/** Null when 
-ame may be created as a new account of kind on this side of the entry. */
+/** Null when name may be created as a new account of kind on this side of the entry. */
 function newAccountProblem(name: string, kind: AccountKind, side: 'from' | 'to'): Problem | null {
+  if ((kind === 'asset' || kind === 'income') && LOAN_GIVEN_WORDS.test(name)) {
+    return null;
+  }
   if (kind !== 'liability' && LOAN_WORDS.test(name)) {
     return {
       code: 'account-kind',

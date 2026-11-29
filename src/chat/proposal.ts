@@ -5,7 +5,7 @@ import type { Rupees } from '../money/money';
 import { blankDraft, resolveAny, type AnyResolved, type EntryDraft, type Problem } from './draft';
 import type { Budget, Goal } from '../targets/types';
 import { chooseAmountText } from './amounts';
-import { refineNames } from './hints';
+import { loanReturnFromMessage, refineNames } from './hints';
 import { ALL_INTENTS, INTENTS, TAB_LABELS, TAB_SCOPES, type ChatTabId, type IntentId } from './intents';
 
 export interface PromptHost {
@@ -85,6 +85,7 @@ export function buildPrompt(args: {
     `Existing accounts. Assets: ${names('asset')}. Liabilities: ${names('liability')}. Income: ${names('income')}. Expenses: ${names('expense')}.`,
     'Use an existing name when it fits. Do not invent amounts or dates.',
     'A loan, mortgage or EMI is NEVER a transfer or an asset. Money from a lender is "borrow"; paying a lender back is "repay".',
+    'If someone returned a loan you gave them, that is a "transfer" from "Loan given - <Name>" to the account that received the money.',
     `The user is in the "${TAB_LABELS[args.tab]}" tab, which handles: ${here.length ? here.join(', ') : 'nothing yet'}.`,
     `Message: ${JSON.stringify(args.message)}`,
   ].join('\n');
@@ -108,9 +109,12 @@ export interface ProposeArgs {
 }
 
 function draftFrom(p: Proposal, message: string, accounts: ReadonlyMap<string, Account>): EntryDraft {
-  const intent = p.intent === 'other' ? null : p.intent;
+  const loanReturn = loanReturnFromMessage(message, accounts);
+  const intent = loanReturn ? loanReturn.intent : p.intent === 'other' ? null : p.intent;
   // The app repairs blank or invented account names from the user's own words (see hints.ts).
-  const names = refineNames(intent, p.fromAccount, p.toAccount, message, accounts);
+  const names = loanReturn
+    ? { fromName: loanReturn.fromName, toName: loanReturn.toName ?? p.toAccount.trim() }
+    : refineNames(intent, p.fromAccount, p.toAccount, message, accounts);
   return {
     intent,
     amountText: chooseAmountText(message, p.amount),
@@ -171,8 +175,9 @@ export async function proposeEntry(host: PromptHost, args: ProposeArgs): Promise
       continue;
     }
 
-    if (!TAB_SCOPES[args.tab].includes(p.intent)) {
-      return { type: 'redirect', tab: INTENTS[p.intent].home, draft, reply };
+    const effectiveIntent = draft.intent ?? p.intent;
+    if (!TAB_SCOPES[args.tab].includes(effectiveIntent)) {
+      return { type: 'redirect', tab: INTENTS[effectiveIntent].home, draft, reply };
     }
     if (r.ok) return { type: 'confirm', draft, resolved: r, reply };
     return { type: 'needs-input', draft: { ...draft, source: 'manual-form' }, problems: r.problems, reply };
