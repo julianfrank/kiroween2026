@@ -65,7 +65,7 @@ describe('immutability', () => {
 
 describe('working tree guard', () => {
   it('flags changes outside releases/ only', () => {
-    const out = ' M src/a.ts\n?? releases/1.0/x.html\nA  releases/latest/y.json\n?? ideas/.ignore/PROMPTS.md\n';
+    const out = ' M src/a.ts\n?? releases/1.0/x.html\nA  releases/latest/y.json\n M dist/index.html\n?? ideas/.ignore/PROMPTS.md\n';
     expect(unrelatedChanges(out)).toEqual([' M src/a.ts', '?? ideas/.ignore/PROMPTS.md']);
     expect(unrelatedChanges('')).toEqual([]);
   });
