@@ -20,6 +20,6 @@ inclusion: always
 | End-to-end tests and the screenshot script | `e2e/` |
 | Deployment | `.github/workflows/pages.yml` |
 
-Inside `src/`: `ai/` (readiness, the one session), `chat/` (intents, proposals, drafts, amounts), `crypto/`, `store/` (KV, vault, repo), `money/`, `dates/`, `ledger/`, `rules/`, `setup/`, `targets/`, `charts/`, `export/`, `golden/`, `sample/`, `theme/`, `ui/`.
+Inside `src/`: `advisors/` (Virtual Advisors: moods, lines, generated art), `ai/` (readiness, the one session), `chat/` (intents, proposals, drafts, amounts), `crypto/`, `store/` (KV, vault, repo), `money/`, `dates/`, `ledger/`, `rules/`, `setup/`, `targets/`, `charts/`, `export/`, `golden/`, `sample/`, `theme/`, `ui/`.
 
 Only `README.md`, `AGENTS.md`, `GLOSSARY.md`, `LICENSE`, `docs/adr/`, `.kiro/`, `.github/` and build config live at the repo root. Never add `.kiro` to `.gitignore`.

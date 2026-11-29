@@ -4,6 +4,9 @@ import { CHAT_TABS, TAB_LABELS, type ChatTabId } from '../chat/intents';
 import { todayIso } from '../dates/dates';
 import type { Entry } from '../ledger/types';
 import type { LoadedData } from '../store/repo';
+import { AdvisorCard } from '../advisors/AdvisorCard';
+import { advise } from '../advisors/advisors';
+import type { AdvisorId } from '../advisors/mood';
 import { Ambient, Ghost, Pumpkin } from '../theme/Decor';
 import { EntryAnimation } from '../theme/EntryAnimation';
 import { eventFromEntry, type EntryEvent } from '../theme/events';
@@ -113,6 +116,7 @@ export function AppShell({
       {CHAT_TABS.map((t) => (
         <div key={t} hidden={t !== tab}>
           <h2>{TAB_LABELS[t]}</h2>
+          {t !== 'daily' && t === tab && <AdvisorCard advice={advise(t as AdvisorId, data, state, today)} />}
           <ChatPanel
             tab={t}
             host={host}

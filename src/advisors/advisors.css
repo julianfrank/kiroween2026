@@ -1,0 +1,41 @@
+.advisor {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 8px 0 14px;
+}
+.advisor-art {
+  flex: none;
+  image-rendering: pixelated;
+  border: 2px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+}
+.advisor-bubble {
+  position: relative;
+  padding: 10px 14px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.advisor-bubble::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  transform: translateY(-50%) rotate(45deg);
+}
+.advisor-name {
+  display: block;
+  font-size: 0.8em;
+  opacity: 0.8;
+}
+.advisor-bubble p {
+  margin: 2px 0 0;
+}

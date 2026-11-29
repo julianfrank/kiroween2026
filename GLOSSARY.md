@@ -74,6 +74,10 @@ _Avoid_: Envelope, allowance
 A target amount, with an optional date, attached to a Savings or Investment Account.
 _Avoid_: Target, objective
 
+**Advisor**:
+The pixel-art character on the Assets, Liabilities, Goals and Budgets tabs. Its mood (angry, curious, happy, bored) is worked out from the user's data and it says one line with real figures. Names: Asset Goblin, Bob Cratchit, Goal Gardener, Budget Cricket.
+_Avoid_: Mascot, bot, assistant
+
 ### Chat and AI
 
 **Proposed Entry**:

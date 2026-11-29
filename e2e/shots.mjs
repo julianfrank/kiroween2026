@@ -83,6 +83,12 @@ for (const [label, name] of [['Sample that ends below zero', '7-sample-negative'
   await p.screenshot({ path: `${OUT}/${name}-writing.png`, clip: { x: 0, y: 0, width: 1280, height: 200 } });
   await p.waitForTimeout(6000);
   await p.screenshot({ path: `${OUT}/${name}.png`, fullPage: true });
+  // Virtual Advisors on the four tabs.
+  for (const tab of ['Assets', 'Liabilities', 'Goals', 'Budgets']) {
+    await p.getByRole('navigation', { name: 'Main tabs' }).getByRole('button', { name: tab }).click();
+    await p.locator('.advisor').waitFor();
+    await p.screenshot({ path: `${OUT}/${name}-advisor-${tab.toLowerCase()}.png`, clip: { x: 0, y: 60, width: 1280, height: 420 } });
+  }
 }
 await browser.close();
 console.log(`Saved to ${OUT}`);

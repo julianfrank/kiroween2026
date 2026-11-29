@@ -211,6 +211,27 @@ test('both samples open straight into a full set of books', async ({ browser }) 
     await expect(page.getByRole('list', { name: 'Budgets' }).getByRole('listitem').first()).toBeVisible();
     await tab('Goals').click();
     await expect(page.getByRole('list', { name: 'Goals' }).getByRole('listitem').first()).toBeVisible();
+    // Virtual Advisors: one on each of the four tabs, a pixel-art GIF embedded in the file, with a line of real figures.
+    const mood = theme === 'dark' ? 'angry' : 'happy';
+    for (const [name, id, name2, expected] of [
+      ['Assets', 'assets', 'Asset Goblin', mood],
+      ['Liabilities', 'liabilities', 'Bob Cratchit', mood],
+      ['Goals', 'goals', 'Goal Gardener', null],
+      ['Budgets', 'budgets', 'Budget Cricket', null],
+    ] as const) {
+      await tab(name).click();
+      const advisor = page.locator('[data-advisor=' + JSON.stringify(id) + ']');
+      await expect(advisor).toBeVisible();
+      await expect(advisor.getByText(name2, { exact: true })).toBeVisible();
+      if (expected) await expect(advisor).toHaveAttribute('data-mood', expected);
+      const art = advisor.getByRole('img');
+      await expect(art).toHaveAttribute('src', /^data:image\/gif;base64,/);
+      await expect(art).toHaveCSS('image-rendering', 'pixelated');
+      expect(await art.evaluate((i: HTMLImageElement) => [i.naturalWidth, i.naturalHeight])).toEqual([96, 96]);
+      await expect(advisor).toContainText(/₹/);
+    }
+    await tab('Daily Updates').click();
+    await expect(page.locator('[data-advisor]')).toHaveCount(0);
     await page.reload();
     await page.getByPlaceholder('Password', { exact: true }).fill('sample-password');
     await page.getByRole('button', { name: 'Unlock' }).click();
