@@ -13,6 +13,7 @@ import {
   exportWithCurrentPassword,
   exportWithNewPassword,
   importExportFile,
+  EXPORT_VERSION,
   openExport,
   parseEnvelope,
   type ExportEnvelope,
@@ -248,6 +249,12 @@ describe('template', () => {
     expect(t.rules.join(' ')).toContain('Kiroween2026');
     expect(Object.keys(t.exampleEnvelope.items)).toEqual(['meta:verifier', ...Object.keys(EXAMPLE_VALUES)]);
     expect(JSON.parse(JSON.stringify(t))).toEqual(t);
+  });
+
+  it('records the app version, separate from the format version', () => {
+    expect(buildTemplate('2026.11.29').appVersion).toBe('2026.11.29');
+    expect(buildTemplate().appVersion).toBe(__APP_VERSION__);
+    expect(buildTemplate().exampleEnvelope.version).toBe(EXPORT_VERSION);
   });
 });
 

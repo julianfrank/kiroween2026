@@ -57,8 +57,10 @@ export const EXAMPLE_VALUES: Record<string, unknown> = {
   'goal:8f9a': { name: 'Emergency fund', targetRupees: 300000, targetDate: '2027-12-31', account: 'acct:3b4c' },
 };
 
-export function buildTemplate() {
+/** ppVersion is the app build the template came from (the format's own version is EXPORT_VERSION). */
+export function buildTemplate(appVersion: string = __APP_VERSION__) {
   return {
+    appVersion,
     title: 'Scary Money Manager: Export JSON Template',
     description:
       'How the app stores and exports data, so other tools can read or write compatible files. The file is one JSON envelope. Every item key is plain text; every item value is encrypted.',

@@ -1,6 +1,6 @@
 # Export JSON Template
 
-The app exports one JSON file (the Export File) and offers the Export Template as a separate download ("Data and password" > "Download the export template"). The template is built by `src/export/template.ts`, and a test checks that its example passes the importer. Envelope version is `1`.
+The app exports one JSON file (the Export File) and offers the Export Template as a separate download ("Data and password" > "Download the export template"). The template is built by `src/export/template.ts`, and a test checks that its example passes the importer. Envelope version is `1`. The template also carries `appVersion`: the app version (package.json) that produced it. It is separate from the envelope version. `npm run release` publishes the same template as `releases/<version>/scary-money-manager-export-template-<version>.json`.
 
 ## Rules
 - Top-level `items` is an object. Each **key** is plain text. Each **value** is an encrypted string: base64 of `iv (12 bytes) || ciphertext-with-tag`.
