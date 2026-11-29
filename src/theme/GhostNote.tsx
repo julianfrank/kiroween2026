@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { todayIso } from '../dates/dates';
 import type { LoadedData } from '../store/repo';
 import { KiroGhost } from './Crypt';
-import { holdMs, pickQuip, situation } from './quips';
+import { pickQuip, REFRESH_MS, situation } from './quips';
 
 export const CHAR_MS = 45;
 export const ERASE_MS = 900;
@@ -20,7 +20,7 @@ function Quill() {
 
 /**
  * A handwritten line about the user's real situation, written out letter by letter by a ghost with a quill.
- * When it is finished it stays for 120 to 240 seconds (at random), then fades and a new line is written.
+ * A new line starts every 16 seconds: the ghost writes it, it rests, then fades and the next one is written.
  * A change of Net Worth State (crossing into Light, Twilight or Dark) rewrites it at once, so it is never wrong.
  */
 export function GhostNote({ data, rng = Math.random }: { data: LoadedData; rng?: () => number }) {
@@ -31,6 +31,8 @@ export function GhostNote({ data, rng = Math.random }: { data: LoadedData; rng?:
   const [text, setText] = useState(() => pickQuip(s, rng));
   const [shown, setShown] = useState(0);
   const [phase, setPhase] = useState<Phase>('writing');
+  /** When the ghost started writing the current line, so each line starts 16 s after the one before. */
+  const startedAt = useRef(Date.now());
   const chars = Array.from(text);
 
   // Write one letter at a time.
@@ -44,12 +46,13 @@ export function GhostNote({ data, rng = Math.random }: { data: LoadedData; rng?:
     return () => clearTimeout(t);
   }, [phase, shown, chars.length]);
 
-  // Rest for 120-240 s once fully written, then fade the ink away.
+  // Rest once fully written, then fade the ink away so the next line starts 16 s after this one did.
   useEffect(() => {
     if (phase !== 'shown') return;
-    const t = setTimeout(() => setPhase('erasing'), holdMs(rng));
+    const rest = Math.max(0, REFRESH_MS - ERASE_MS - (Date.now() - startedAt.current));
+    const t = setTimeout(() => setPhase('erasing'), rest);
     return () => clearTimeout(t);
-  }, [phase, rng]);
+  }, [phase]);
 
   // After the fade, the ghost writes a fresh line from the current situation.
   useEffect(() => {
@@ -57,6 +60,7 @@ export function GhostNote({ data, rng = Math.random }: { data: LoadedData; rng?:
     const t = setTimeout(() => {
       setText((prev) => pickQuip(latest.current, rng, prev));
       setShown(0);
+      startedAt.current = Date.now();
       setPhase('writing');
     }, ERASE_MS);
     return () => clearTimeout(t);
@@ -69,6 +73,7 @@ export function GhostNote({ data, rng = Math.random }: { data: LoadedData; rng?:
     lastState.current = s.state;
     setText((prev) => pickQuip(latest.current, rng, prev));
     setShown(0);
+    startedAt.current = Date.now();
     setPhase('writing');
   }, [s.state, rng]);
 

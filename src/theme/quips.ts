@@ -140,10 +140,5 @@ export function pickQuip(s: Situation, rng: Rng = Math.random, previous = ''): s
   return pick(fresh.length ? fresh : all, rng);
 }
 
-export const HOLD_MIN_MS = 120_000;
-export const HOLD_MAX_MS = 240_000;
-
-/** How long a finished note stays before the ghost writes the next one: 120 to 240 seconds at random. */
-export function holdMs(rng: Rng = Math.random): number {
-  return HOLD_MIN_MS + Math.round(rng() * (HOLD_MAX_MS - HOLD_MIN_MS));
-}
+/** A new note every 16 seconds, counted from when the ghost starts writing one to when it starts the next. */
+export const REFRESH_MS = 16_000;

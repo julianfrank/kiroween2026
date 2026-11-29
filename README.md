@@ -63,7 +63,7 @@ Type in any tab's chat. The ghost's Proposed Entry appears on a **Confirm Card**
 ### 5. The ghost's note
 ![A ghost with a quill hand-writes a true, funny line about the user's books](ideas/scary-money-manager/design/shots/ghost-writes.gif)
 
-Under the title, a ghost with a quill writes one line at a time about your real situation: net worth, this month's spending, your biggest expense, budgets over the limit, goals nearly brewed. After a random 2 to 4 minutes the ink lifts and it writes another. Cross into the red and it rewrites at once.
+Under the title, a ghost with a quill writes one line at a time about your real situation: net worth, this month's spending, your biggest expense, budgets over the limit, goals nearly brewed. Every 16 seconds the ink lifts and it writes another. Cross into the red and it rewrites at once.
 
 ### 6. The dashboard: where did the money go?
 | In the black | Lights out |
